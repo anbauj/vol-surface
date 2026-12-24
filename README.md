@@ -2,7 +2,7 @@
 
 > **Independent personal project.** Built on my own initiative as a student. It was not commissioned by, done for, affiliated with or endorsed by any company or organisation named here. Market data is from public sources.
 
-**Status:** Stage 1 of 4 (data, cleaning, implied vols). Next: SVI fit and no-arbitrage checks, Heston calibration, hedging experiment.
+**Status:** Stages 1 and 2 of 4 done (implied vols; arbitrage-free surface). Next: Heston calibration, hedging experiment.
 
 ![SPX smiles](figures/spx_smiles.png)
 
@@ -21,7 +21,41 @@
 
 ![SPX surface](figures/spx_surface.png)
 
-*Raw market quotes, unsmoothed. The small spikes are outlier quotes; the arbitrage-free fit is Stage 2.*
+*Raw market quotes, unsmoothed. The small spikes are outlier quotes, removed in Stage 2.*
+
+## Stage 2: arbitrage-free surface
+![SVI fits](figures/stage2_svi_fits.png)
+
+SPX, 50 expiries, 9,643 quotes, same snapshot:
+
+| Model | Median error (vol points) | 95% of errors within | Expiries with butterfly arbitrage | Expiries with calendar arbitrage |
+|---|---|---|---|---|
+| SVI, no conditions | 0.11 | 0.85 | 48 | 45 |
+| **SVI, arbitrage-free** | **0.19** | **0.91** | **0** | **0** |
+| SSVI (3 shape parameters for all expiries) | 0.45 | 6.67 | 0 | 0 |
+
+- Arbitrage is checked from 8% to 350% of the forward. Without conditions, all 48 butterfly failures are beyond the quoted strikes, but in 32 expiries the calendar failures are at strikes quoted in both expiries (up to 2.4 vol points).
+- For scale, the median half bid-ask spread is 0.06 vol points, so no model here fits inside the spread everywhere.
+- NIFTY (7 expiries, 493 prices) is also arbitrage-free after fitting, with a median error of 0.28. Its shortest expiry fits worst.
+
+![Density](figures/stage2_density.png)
+
+| Risk-neutral chance of a fall of more than | SPX, 29 days | Lognormal, same ATM vol | NIFTY, 33 days | Lognormal, same ATM vol |
+|---|---|---|---|---|
+| 5% | 7.8% | 7.1% | 9.2% | 8.3% |
+| 10% | 2.0% | 0.12% | 1.6% | 0.21% |
+| 15% | 0.85% | 0.0001% | 0.26% | 0.0005% |
+
+These are probabilities built into option prices. They include what people pay for protection, so they are not forecasts.
+
+**Method**
+1. **Screen.** Drop prices too small to carry information (SPX under 0.25, NIFTY under 1) and stale quotes: any bid above the ask of an option that must be worth more. This removes 225 of 9,868 SPX vols.
+2. **SVI per expiry** (Gatheral), with a robust loss weighted by the bid-ask spread.
+3. **No butterfly arbitrage:** the implied probability density must not be negative. **No calendar arbitrage:** total variance must not fall as expiry gets longer. Expiries are fitted long to short, each kept below the later ones.
+4. **SSVI** (Gatheral-Jacquier) as a simpler benchmark for the whole surface.
+5. **Density** by Breeden-Litzenberger. Tests confirm that it sums to 1, averages to the forward and reprices options.
+
+Charts: [calendar check](figures/stage2_calendar.png), [butterfly check](figures/stage2_butterfly.png), [fitted surface](figures/stage2_surface.png). The PDF report covers Stage 1 only.
 
 ## Stage 1 method
 1. **Data.** SPX bid/ask chain from Yahoo Finance; NIFTY closing prices from the NSE F&O archive.
@@ -33,6 +67,8 @@
 ## Limits
 - Yahoo gives only the current SPX chain, so history builds up one snapshot a day.
 - NIFTY uses last-traded prices, which are not simultaneous, so its smile is noisier. Its discount rate is an assumed 5.5%.
+- Calendar arbitrage is compared at equal strike-to-forward ratios, which is exact only if dividends are proportional to the price.
+- Far beyond the quoted strikes the surface is extrapolation: free of arbitrage, but not market information.
 - Time is measured in calendar days, so vols for expiries just after a holiday look low.
 
 ## Run
@@ -45,6 +81,7 @@ python -m pytest -q
 To reproduce the numbers above from the saved data:
 ```
 python run_stage1.py --spx-day 2026-12-24 --nifty-day 2026-12-23
+python run_stage2.py --spx-day 2026-12-24 --nifty-day 2026-12-23
 ```
 Without dates it uses the latest saved days. A scheduled job saves a new SPX snapshot on each US trading day. NSE refuses requests from GitHub servers, so NIFTY days are added by running `run_snapshot.py` locally (it fetches any missing recent days).
 

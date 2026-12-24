@@ -1,7 +1,8 @@
 name: daily snapshot
 on:
   schedule:
-    - cron: "0 16 * * 1-5"   # 11:00 New York (winter); GitHub may start it hours late
+    # GitHub can start scheduled jobs hours late, so try three times; once a day is saved, later runs skip.
+    - cron: "37 14,16,18 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
