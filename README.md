@@ -2,7 +2,7 @@
 
 > **Independent personal project.** Built on my own initiative as a student. It was not commissioned by, done for, affiliated with or endorsed by any company or organisation named here. Market data is from public sources.
 
-**Status:** Stages 1 and 2 of 4 done (implied vols; arbitrage-free surface). Next: Heston calibration, hedging experiment.
+**Status:** Stages 1 to 3 of 4 done (implied vols; arbitrage-free surface; Heston calibration). Next: hedging experiment.
 
 ![SPX smiles](figures/spx_smiles.png)
 
@@ -17,7 +17,7 @@
 - SPX at-the-money vol rises from 6.9% at 4 days to 18.0% at 722 days.
 - One day of data from different days and price types, so the SPX/NIFTY skew gap is not a general finding.
 
-**[Study report (PDF)](report/Volatility_Surface_Report.pdf)**: how every step works, with a worked example.
+**Study reports (PDF):** [Stage 1](report/Volatility_Surface_Report.pdf) (data and implied vols) and [Stages 2 and 3](report/Volatility_Surface_Stage2_3_Report.pdf) (arbitrage-free surface and Heston), with worked examples.
 
 ![SPX surface](figures/spx_surface.png)
 
@@ -55,7 +55,32 @@ These are probabilities built into option prices. They include what people pay f
 4. **SSVI** (Gatheral-Jacquier) as a simpler benchmark for the whole surface.
 5. **Density** by Breeden-Litzenberger. Tests confirm that it sums to 1, averages to the forward and reprices options.
 
-Charts: [calendar check](figures/stage2_calendar.png), [butterfly check](figures/stage2_butterfly.png), [fitted surface](figures/stage2_surface.png). The PDF report covers Stage 1 only.
+Charts: [calendar check](figures/stage2_calendar.png), [butterfly check](figures/stage2_butterfly.png), [fitted surface](figures/stage2_surface.png).
+## Stage 3: can one model explain the surface?
+![Heston against SPX](figures/stage3_heston_smiles.png)
+
+Heston (1993) has five parameters for all expiries; SVI has five for each. Root-mean-square errors in vol points, on the same 8,534 SPX quotes:
+
+| Expiries | Heston | Arbitrage-free SVI |
+|---|---|---|
+| Up to 30 days | 1.38 | 0.15 |
+| Over 30 days | 0.94 | 0.29 |
+| All 50 | 1.09 | 0.25 |
+
+**Where it fails**
+- **Short expiries:** its at-the-money vol is 2.6 points too low on average up to 30 days.
+- **Skew over time:** the market's at-the-money skew fades like T^-0.31. Heston's does not follow a power law, and at 7 days it is -3.25 against -1.05 in the market. It stays too steep whichever range of strikes is used for the fit.
+- **No single speed:** mean reversion κ is 4.2 when fitted to expiries over 180 days, and hits the limit of 25 when fitted to those up to 30 days.
+
+![Where Heston fails](figures/stage3_where_heston_fails.png)
+
+**Which parameters can be trusted**
+- κ and the vol-of-vol σ offset each other: any κ from 8 to 16 fits within 0.07 vol points of the best.
+- Over 45 days of NIFTY, θ typically changes 6% a day but κ changes 42%. Keeping the four "constants" from the day before costs little (error 0.91 against 0.78); keeping them from the first day costs more (1.08).
+
+![NIFTY stability](figures/stage3_nifty_stability.png)
+
+**Checks:** two published benchmark prices, the Carr-Madan FFT, a 200,000-path simulation (all 12 options within 1.6 standard errors), and recovery of known parameters.
 
 ## Stage 1 method
 1. **Data.** SPX bid/ask chain from Yahoo Finance; NIFTY closing prices from the NSE F&O archive.
@@ -67,6 +92,7 @@ Charts: [calendar check](figures/stage2_calendar.png), [butterfly check](figures
 ## Limits
 - Yahoo gives only the current SPX chain, so history builds up one snapshot a day.
 - NIFTY uses last-traded prices, which are not simultaneous, so its smile is noisier. Its discount rate is an assumed 5.5%.
+- The SPX results describe one pre-open snapshot in a quiet holiday week, not markets in general.
 - Calendar arbitrage is compared at equal strike-to-forward ratios, which is exact only if dividends are proportional to the price.
 - Far beyond the quoted strikes the surface is extrapolation: free of arbitrage, but not market information.
 - Time is measured in calendar days, so vols for expiries just after a holiday look low.
@@ -82,6 +108,8 @@ To reproduce the numbers above from the saved data:
 ```
 python run_stage1.py --spx-day 2026-12-24 --nifty-day 2026-12-23
 python run_stage2.py --spx-day 2026-12-24 --nifty-day 2026-12-23
+python fetch_nifty_history.py --end 2026-12-23 --days 45
+python run_stage3.py --spx-day 2026-12-24
 ```
 Without dates it uses the latest saved days. A scheduled job saves a new SPX snapshot on each US trading day. NSE refuses requests from GitHub servers, so NIFTY days are added by running `run_snapshot.py` locally (it fetches any missing recent days).
 
