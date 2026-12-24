@@ -4,6 +4,10 @@
 
 **Status:** all 4 stages done: implied vols, arbitrage-free surface, Heston calibration, hedging experiment.
 
+**[Open the interactive page](https://anbauj.github.io/vol-surface/)**: turn the surface, fit Heston by hand or automatically, and set the costs of selling volatility.
+
+[![Interactive page](docs/preview.png)](https://anbauj.github.io/vol-surface/)
+
 ![SPX smiles](figures/spx_smiles.png)
 
 ## Results (one snapshot)
@@ -139,7 +143,10 @@ python fetch_nifty_history.py --end 2026-12-23 --days 45
 python run_stage3.py --spx-day 2026-12-24
 python fetch_history.py --end 2026-12-24
 python run_stage4.py --end 2026-12-24
+python export_site.py --spx-day 2026-12-24 --nifty-day 2026-12-23 --end 2026-12-24
 ```
+The last command writes `docs/data.js` for the interactive page. The page prices Heston in the browser; `tests/test_site.py` checks that JavaScript against the Python code.
+
 Without dates it uses the latest saved days. A scheduled job saves a new SPX snapshot on each US trading day. NSE refuses requests from GitHub servers, so NIFTY days are added by running `run_snapshot.py` locally (it fetches any missing recent days).
 
 Educational research only, not investment advice. Market data belongs to its providers and is included only so the results can be reproduced.

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The volatility surface of the S&amp;P 500 and NIFTY</title>
+<meta name="description" content="Turn an arbitrage-free volatility surface built from 9,643 option prices, fit the Heston model by hand, and test whether selling volatility pays.">
+<link rel="canonical" href="https://anbauj.github.io/vol-surface/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anbauj.github.io/vol-surface/">
+<meta property="og:title" content="The volatility surface of the S&amp;P 500 and NIFTY">
+<meta property="og:description" content="Turn a surface built from 9,643 option prices, fit the Heston model by hand, and test whether selling volatility pays.">
+<meta property="og:image" content="https://anbauj.github.io/vol-surface/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.plot.ly/plotly-gl3d-2.35.2.min.js" integrity="sha384-2iqtxZG7QVTVIK1aD3fKbwQfCo/3iDyYom8ASNY8N8jdnpWBRncRnKFPZU95loka" crossorigin="anonymous"></script>
+<script defer src="data.js"></script>
+<script defer src="model.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <h1>The volatility surface of the S&amp;P&nbsp;500 and NIFTY</h1>
+  <p class="lead">Option prices say how much an index is expected to move. The answer changes with the strike and the expiry, and together the answers form a surface. This one is fitted to real quotes, with no arbitrage. The high wall is the price of crash protection.</p>
+  <p class="note">Independent personal project by a student. Not commissioned by, affiliated with or endorsed by any company or organisation named here. Not investment advice.</p>
+</header>
+
+<main>
+<section class="surface" aria-label="Volatility surface">
+  <div class="terrain">
+    <div id="surface" class="plot" role="img" aria-label="3D surface of implied volatility by strike and days to expiry"></div>
+    <p class="note hint">Drag to turn it. Pick a point on it to see that expiry.</p>
+  </div>
+  <div class="slice">
+    <fieldset class="choice" id="market"><legend>Market</legend>
+      <label><input type="radio" name="market" value="SPX" checked><span>S&amp;P 500</span></label>
+      <label><input type="radio" name="market" value="NIFTY"><span>NIFTY</span></label>
+    </fieldset>
+    <label class="slider" for="expiry"><span>Expiry</span><output id="expiryOut" for="expiry"></output></label>
+    <input type="range" id="expiry" min="0" max="49" step="1">
+    <div id="smile" class="plot" role="img" aria-label="Implied volatility by strike for the chosen expiry"></div>
+    <dl class="facts" id="facts"></dl>
+    <p class="note" id="sliceNote"></p>
+  </div>
+</section>
+
+<section class="wrap" id="heston">
+  <h2>Can five numbers explain the whole surface?</h2>
+  <p>The Heston model (1993) lets volatility itself move at random, and describes every expiry at once with five numbers. The dots are S&amp;P 500 quotes for six expiries. The lines are the model. Move a slider and try to put the lines on the dots.</p>
+  <div class="split">
+    <div class="controls" id="sliders">
+      <p class="score"><b id="gap"></b> <span>vol points, the typical gap between line and dots</span></p>
+      <div class="buttons"><button type="button" id="fit">Find the best fit</button>
+      <label>Load a fit from the study <select id="preset"></select></label></div>
+      <p class="note" id="fitNote" role="status"></p>
+    </div>
+    <div>
+      <p class="key"><span class="dot"></span>Market quotes <span class="dash"></span>Heston model</p>
+      <div id="smiles" role="group" aria-label="Implied volatility by strike for six expiries, market quotes against the Heston model"></div>
+      <p class="note">Across: strike, % of the forward price. Up: implied volatility. “Off” is the typical gap in vol points.</p>
+    </div>
+  </div>
+  <p>No setting gets every expiry right. In the best fit to all 50 expiries, the 7-day line sinks too low in the middle, and its slope there is about three times the market’s. Fit the long expiries instead, and the 7-day line sits far too high. The surface above is accurate to about 0.25 points, but it uses five numbers for each expiry, not five in total.</p>
+</section>
+
+<section class="wrap" id="hedging" data-accent="quote">
+  <h2>Does selling volatility pay?</h2>
+  <p>Implied volatility is usually above the volatility that follows, so option sellers should earn the difference. The test: sell a one-month at-the-money straddle (a call and a put), hedge it with futures at every close, hold it to expiry, and repeat for decades. Set the costs yourself.</p>
+  <div class="split">
+    <div class="controls">
+      <fieldset class="choice" id="hMarket"><legend>Market</legend>
+        <label><input type="radio" name="hMarket" value="SPX" checked><span>S&amp;P 500</span></label>
+        <label><input type="radio" name="hMarket" value="NIFTY"><span>NIFTY</span></label>
+      </fieldset>
+      <fieldset class="choice" id="price"><legend>Option prices from</legend>
+        <label><input type="radio" name="price" value="real" checked><span id="realName"></span></label>
+        <label><input type="radio" name="price" value="index"><span id="indexName"></span></label>
+      </fieldset>
+      <label class="slider" for="fut"><span>Futures cost</span><output id="futOut" for="fut"></output></label>
+      <input type="range" id="fut" min="0" max="10" step="0.5">
+      <label class="slider" for="opt"><span>Option cost</span><output id="optOut" for="opt"></output></label>
+      <input type="range" id="opt" min="0" max="10" step="0.5">
+      <label class="slider" for="from"><span>Trades opened since</span><output id="fromOut" for="from"></output></label>
+      <input type="range" id="from" min="1996" max="2024" step="1">
+      <p class="note" id="priceNote"></p>
+    </div>
+    <div>
+      <p class="verdict" id="verdict" role="status"></p>
+      <div id="total" class="plot" role="img" aria-label="Running total of profit, hedged and not hedged"></div>
+      <details><summary>Show the numbers by year</summary><div class="scroll"><table id="years"></table></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="limits">
+  <h2>What to keep in mind</h2>
+  <ul>
+    <li>The surface and the Heston fits use one snapshot of prices. Another day would look different.</li>
+    <li>The chance of a fall is the one built into option prices. It includes what people pay for protection, so it is not a forecast.</li>
+    <li>S&amp;P 500 option prices in the selling test are worked out from Cboe's PutWrite index, not observed trade by trade. NIFTY uses last traded prices at the NSE close.</li>
+    <li>Real costs rise in a crash, when the hedger must trade most. Margin and taxes are left out, so profits are per unit of index and not a return on capital.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="reports">
+  <h2>Reports and code</h2>
+  <p>Each study report explains the method step by step, with worked examples and questions to test yourself.</p>
+  <ul>
+    <li><a href="https://github.com/anbauj/vol-surface/blob/main/report/Volatility_Surface_Report.pdf">Stage 1: from raw option quotes to implied volatilities</a> (PDF)</li>
+    <li><a href="https://github.com/anbauj/vol-surface/blob/main/report/Volatility_Surface_Stage2_3_Report.pdf">Stages 2 and 3: a surface without arbitrage, and the Heston model</a> (PDF)</li>
+    <li><a href="https://github.com/anbauj/vol-surface/blob/main/report/Volatility_Surface_Stage4_Report.pdf">Stage 4: does selling volatility pay?</a> (PDF)</li>
+    <li><a href="https://github.com/anbauj/vol-surface">Python code, tests and results on GitHub</a></li>
+  </ul>
+  <p class="note" id="sources"></p>
+</section>
+</main>
+<noscript><p class="wrap">The charts on this page need JavaScript. The same results are in the reports linked above.</p></noscript>
+</body>
+</html>
