@@ -1,0 +1,37 @@
+{
+  "spx": {
+    "quote_time": "2026-12-24 13:50:20.405260+00:00",
+    "raw_rows": 20515,
+    "clean_vols": 9868,
+    "slices": 50,
+    "removed": {
+      "other contract type": 116,
+      "expires within 2 days": 565,
+      "zero or missing bid": 738,
+      "ask missing or not above bid": 302,
+      "spread over 50% of mid": 711,
+      "in the money (OTM side used instead)": 8006,
+      "slice has no usable forward or too few points": 70,
+      "forward too uncertain": 139,
+      "price outside no-arbitrage bounds": 0
+    },
+    "vix_rebuilt": 15.410956600928575,
+    "vix_published": 15.460000038146973
+  },
+  "nifty": {
+    "quote_time": "2026-12-23 10:00:00+00:00",
+    "raw_rows": 1828,
+    "clean_vols": 582,
+    "slices": 7,
+    "removed": {
+      "other contract type": 0,
+      "expires within 2 days": 0,
+      "fewer than 10 contracts traded": 918,
+      "no closing price": 0,
+      "in the money (OTM side used instead)": 269,
+      "slice has no usable forward or too few points": 39,
+      "forward too uncertain": 20,
+      "price outside no-arbitrage bounds": 0
+    }
+  }
+}

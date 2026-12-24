@@ -1,0 +1,8 @@
+numpy
+pandas
+scipy
+matplotlib
+yfinance
+requests
+pytest
+py_lets_be_rational
