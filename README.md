@@ -2,7 +2,7 @@
 
 > **Independent personal project.** Built on my own initiative as a student. It was not commissioned by, done for, affiliated with or endorsed by any company or organisation named here. Market data is from public sources.
 
-**Status:** Stages 1 to 3 of 4 done (implied vols; arbitrage-free surface; Heston calibration). Next: hedging experiment.
+**Status:** all 4 stages done: implied vols, arbitrage-free surface, Heston calibration, hedging experiment.
 
 ![SPX smiles](figures/spx_smiles.png)
 
@@ -17,7 +17,7 @@
 - SPX at-the-money vol rises from 6.9% at 4 days to 18.0% at 722 days.
 - One day of data from different days and price types, so the SPX/NIFTY skew gap is not a general finding.
 
-**Study reports (PDF):** [Stage 1](report/Volatility_Surface_Report.pdf) (data and implied vols) and [Stages 2 and 3](report/Volatility_Surface_Stage2_3_Report.pdf) (arbitrage-free surface and Heston), with worked examples.
+**Study reports (PDF), with worked examples:** [Stage 1](report/Volatility_Surface_Report.pdf) (data and implied vols), [Stages 2 and 3](report/Volatility_Surface_Stage2_3_Report.pdf) (arbitrage-free surface and Heston), [Stage 4](report/Volatility_Surface_Stage4_Report.pdf) (selling and hedging volatility).
 
 ![SPX surface](figures/spx_surface.png)
 
@@ -82,6 +82,32 @@ Heston (1993) has five parameters for all expiries; SVI has five for each. Root-
 
 **Checks:** two published benchmark prices, the Carr-Madan FFT, a 200,000-path simulation (all 12 options within 1.6 standard errors), and recovery of known parameters.
 
+## Stage 4: does selling volatility pay?
+![Running total](figures/stage4_running_total.png)
+
+Sell a one-month at-the-money straddle, hedge its delta with futures at every close, hold to expiry. Profits in % of the index per trade:
+
+| | S&P 500 | NIFTY |
+|---|---|---|
+| Trades | 7,617 overlapping, 1996 to 2026 | 224 monthly, 2008 to 2026 |
+| Option prices | worked back from Cboe's PutWrite index | NSE closing prices |
+| Average, hedged daily (t-statistic) | 0.28% (4.0) | 0.44% (4.9) |
+| After assumed costs | 0.23% | 0.32% |
+| Standard deviation, unhedged to hedged | 2.92% to 1.27% | 4.00% to 1.35% |
+| Worst trade | -12.1% | -6.3% |
+| Average since 2020 (t-statistic) | 0.05% (0.3) | 0.37% (3.5) |
+
+**The VIX is not an at-the-money price.** It averages all strikes, including dear crash puts. Pricing the straddle at the VIX shows 0.88% a trade; real put prices show 0.28%.
+
+![VIX against real prices](figures/stage4_vix_is_not_atm.png)
+
+**What challenges the result**
+- The worst S&P 500 month cost 27 average months of profit, and the average since 2020 cannot be told apart from zero.
+- NIFTY's profit falls to 0.21% if the hedge is one day late (0.09% after costs).
+- A hedge adjusted for the smile, learned only from past trades, cut S&P 500 risk by 13% but cut the average profit by more.
+
+**Checks:** simulated markets with known answers (hedging error against the Derman-Kamal formula), a test that no hedge uses a later price, and recovery of a known price from a synthetic PutWrite index.
+
 ## Stage 1 method
 1. **Data.** SPX bid/ask chain from Yahoo Finance; NIFTY closing prices from the NSE F&O archive.
 2. **Filters.** Drop zero bids, crossed quotes, spreads over 50% of mid, options within 2 days of expiry, and (NIFTY) options with under 10 contracts traded. Every removed row is counted.
@@ -92,10 +118,11 @@ Heston (1993) has five parameters for all expiries; SVI has five for each. Root-
 ## Limits
 - Yahoo gives only the current SPX chain, so history builds up one snapshot a day.
 - NIFTY uses last-traded prices, which are not simultaneous, so its smile is noisier. Its discount rate is an assumed 5.5%.
-- The SPX results describe one pre-open snapshot in a quiet holiday week, not markets in general.
+- Stages 1 to 3: the SPX results describe one pre-open snapshot in a quiet holiday week, not markets in general.
 - Calendar arbitrage is compared at equal strike-to-forward ratios, which is exact only if dividends are proportional to the price.
 - Far beyond the quoted strikes the surface is extrapolation: free of arbitrage, but not market information.
 - Time is measured in calendar days, so vols for expiries just after a holiday look low.
+- Stage 4: S&P 500 option prices are inferred, one ratio to the VIX per five-year block; trading costs are assumptions; margin and funding are ignored, so profits are not returns on capital.
 
 ## Run
 ```
@@ -110,6 +137,8 @@ python run_stage1.py --spx-day 2026-12-24 --nifty-day 2026-12-23
 python run_stage2.py --spx-day 2026-12-24 --nifty-day 2026-12-23
 python fetch_nifty_history.py --end 2026-12-23 --days 45
 python run_stage3.py --spx-day 2026-12-24
+python fetch_history.py --end 2026-12-24
+python run_stage4.py --end 2026-12-24
 ```
 Without dates it uses the latest saved days. A scheduled job saves a new SPX snapshot on each US trading day. NSE refuses requests from GitHub servers, so NIFTY days are added by running `run_snapshot.py` locally (it fetches any missing recent days).
 

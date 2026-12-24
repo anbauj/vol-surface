@@ -1,0 +1,43 @@
+market,rule,futures_cost_bp,mean
+SPX,Every 5th day,0,0.374195
+SPX,Every 5th day,1,0.362066
+SPX,Every 5th day,2,0.349938
+SPX,Every 5th day,3,0.337809
+SPX,Every 5th day,5,0.313552
+SPX,Every 5th day,7.5,0.283231
+SPX,Every 5th day,10,0.25291
+SPX,Daily,0,0.260655
+SPX,Daily,1,0.233903
+SPX,Daily,2,0.207152
+SPX,Daily,3,0.1804
+SPX,Daily,5,0.126896
+SPX,Daily,7.5,0.0600165
+SPX,Daily,10,-0.006863
+SPX,Only when off by 0.10,0,0.27348
+SPX,Only when off by 0.10,1,0.250221
+SPX,Only when off by 0.10,2,0.226961
+SPX,Only when off by 0.10,3,0.203702
+SPX,Only when off by 0.10,5,0.157183
+SPX,Only when off by 0.10,7.5,0.0990352
+SPX,Only when off by 0.10,10,0.0408869
+NIFTY,Every 5th day,0,0.228054
+NIFTY,Every 5th day,1,0.216479
+NIFTY,Every 5th day,2,0.204905
+NIFTY,Every 5th day,3,0.19333
+NIFTY,Every 5th day,5,0.17018
+NIFTY,Every 5th day,7.5,0.141243
+NIFTY,Every 5th day,10,0.112306
+NIFTY,Daily,0,0.400728
+NIFTY,Daily,1,0.375011
+NIFTY,Daily,2,0.349293
+NIFTY,Daily,3,0.323576
+NIFTY,Daily,5,0.27214
+NIFTY,Daily,7.5,0.207846
+NIFTY,Daily,10,0.143552
+NIFTY,Only when off by 0.10,0,0.366827
+NIFTY,Only when off by 0.10,1,0.344234
+NIFTY,Only when off by 0.10,2,0.321641
+NIFTY,Only when off by 0.10,3,0.299048
+NIFTY,Only when off by 0.10,5,0.253861
+NIFTY,Only when off by 0.10,7.5,0.197379
+NIFTY,Only when off by 0.10,10,0.140896
