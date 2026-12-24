@@ -13,7 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - run: python run_snapshot.py
+      # NSE refuses requests from GitHub servers (403), so NIFTY days are downloaded locally.
+      - run: python run_snapshot.py --nifty-days 0 --open-only
       - name: Commit whatever was saved
         if: always()
         run: |

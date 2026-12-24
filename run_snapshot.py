@@ -9,12 +9,21 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from volsurf import data
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--nifty-days", type=int, default=5, help="weekdays to look back")
+ap.add_argument("--nifty-days", type=int, default=5, help="weekdays to look back (0 = skip NIFTY)")
+ap.add_argument("--open-only", action="store_true",
+                help="save SPX only while the US market is open, so holidays do not store old quotes as new")
 a = ap.parse_args()
 failed = []
 try:
-    spx = data.fetch_spx()
-    print("SPX", len(spx), "rows ->", data.save(spx, "spx").name, spx.market_state.iloc[0])
+    if (data.DATA / "spx" / f"{pd.Timestamp.now(tz='UTC'):%Y-%m-%d}.csv.gz").exists():
+        print("SPX already saved today; delete the file to download again")
+    else:
+        spx = data.fetch_spx()
+        state = spx.market_state.iloc[0]
+        if a.open_only and state != "REGULAR":
+            print("SPX not saved: market state is", state)
+        else:
+            print("SPX", len(spx), "rows ->", data.save(spx, "spx").name, state)
 except Exception as e:
     failed.append(f"SPX: {e!r}")
 for d in pd.bdate_range(end=pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).normalize(), periods=a.nifty_days):

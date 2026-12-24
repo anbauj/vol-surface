@@ -42,6 +42,6 @@ python run_snapshot.py
 python run_stage1.py
 python -m pytest -q
 ```
-To reproduce the numbers above, skip `run_snapshot.py` and use the saved 2026-12-24 (SPX) and 2026-12-23 (NIFTY) files. A scheduled job saves a new snapshot each weekday.
+To reproduce the numbers above, skip `run_snapshot.py` and use the saved 2026-12-24 (SPX) and 2026-12-23 (NIFTY) files. A scheduled job saves a new SPX snapshot on each US trading day. NSE refuses requests from GitHub servers, so NIFTY days are added by running `run_snapshot.py` locally (it fetches any missing recent days).
 
 Educational research only, not investment advice. Market data belongs to its providers and is included only so the results can be reproduced.
