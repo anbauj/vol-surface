@@ -4,6 +4,7 @@ import pytest
 
 from volsurf.black import black_price, black_vega, implied_vol
 from volsurf.clean import add_time_and_mid, build_smiles, filter_quotes, vix_style
+from volsurf import data
 from volsurf.data import expiry_time
 
 NOW = pd.Timestamp("2026-01-05 18:00", tz="UTC")
@@ -118,3 +119,20 @@ def test_vix_style_recovers_flat_vol(monkeypatch):
     monkeypatch.setattr("test_stage1.true_vol", lambda k: 0.2 + 0 * k)
     c = pd.concat([fake_chain(e, half=1e-4) for e in ("2026-01-30", "2026-02-13")])
     assert vix_style(c, build_smiles(c)[1]) == pytest.approx(20, abs=.1)
+
+
+def test_saved_day_is_never_overwritten(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    path = data.save(fake_chain(), "spx")
+    before = path.read_bytes()
+    with pytest.raises(FileExistsError):
+        data.save(fake_chain(F=5100.0), "spx")
+    assert path.read_bytes() == before and len(list(path.parent.iterdir())) == 1
+
+
+def test_load_picks_requested_day_or_latest(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    for i in range(2):
+        data.save(fake_chain().assign(quote_time=NOW + pd.Timedelta(days=i)), "spx")
+    assert data.load("spx", "2026-01-05").quote_time.iloc[0] == NOW
+    assert data.load("spx").quote_time.iloc[0] == NOW + pd.Timedelta(days=1)

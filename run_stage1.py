@@ -1,4 +1,5 @@
-"""Stage 1: clean the latest SPX and NIFTY chains, compute implied vols, draw charts."""
+"""Stage 1: clean saved SPX and NIFTY chains (latest by default), compute implied vols, draw charts."""
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -30,9 +31,14 @@ def pick(v, row):
     return v[(v.root == row.root) & (v.expiry == row.expiry)]
 
 
+ap = argparse.ArgumentParser()
+ap.add_argument("--spx-day", help="saved day to use, YYYY-MM-DD (default: latest)")
+ap.add_argument("--nifty-day", help="saved day to use, YYYY-MM-DD (default: latest)")
+args = ap.parse_args()
+
 res, summary = {}, {}
 for m in ("spx", "nifty"):
-    raw = data.load(m)
+    raw = data.load(m, getattr(args, f"{m}_day"))
     v, s, log = build_smiles(raw)
     assert len(v) + sum(log.values()) == len(raw), "rows unaccounted for"
     v.to_csv(OUT / f"{m}_implied_vols.csv", index=False)
