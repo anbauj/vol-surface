@@ -1,0 +1,174 @@
+{
+  "spx": {
+    "quote_time": "2026-12-24 13:50:20.405260+00:00",
+    "vols_from_stage1": 9868,
+    "screened_out": {
+      "price under 0.25": 162,
+      "stale (bid above the ask of a more valuable option)": 63,
+      "too few points left": 0
+    },
+    "vols_fitted": 9643,
+    "quote_butterflies": {
+      "checked": 9443,
+      "violated_at_mid": 3093,
+      "violated_after_spread": 12
+    },
+    "median_half_spread": 0.05993429927256544,
+    "free_svi": {
+      "median_error": 0.11473081751542102,
+      "p95_error": 0.8514181249506751,
+      "median_error_within_2sd": 0.0970158041380148,
+      "p95_error_within_2sd": 0.29200303144299633,
+      "expiries": 50,
+      "butterfly_fail_quoted": 0,
+      "butterfly_fail_anywhere": 48,
+      "calendar_fail_quoted": 32,
+      "calendar_fail_anywhere": 45,
+      "worst_calendar_gap_quoted": 2.3565726196771846
+    },
+    "arbitrage_free_svi": {
+      "median_error": 0.18901250084309706,
+      "p95_error": 0.9061433282599909,
+      "median_error_within_2sd": 0.16432840821488798,
+      "p95_error_within_2sd": 0.4470566968844209,
+      "expiries": 50,
+      "butterfly_fail_quoted": 0,
+      "butterfly_fail_anywhere": 0,
+      "calendar_fail_quoted": 0,
+      "calendar_fail_anywhere": 0,
+      "worst_calendar_gap_quoted": 0.0
+    },
+    "ssvi": {
+      "median_error": 0.4548012161657622,
+      "p95_error": 6.665589114324788,
+      "median_error_within_2sd": 0.2492091993223068,
+      "p95_error_within_2sd": 1.214208628211856,
+      "expiries": 50,
+      "butterfly_fail_quoted": 0,
+      "butterfly_fail_anywhere": 0,
+      "calendar_fail_quoted": 0,
+      "calendar_fail_anywhere": 0,
+      "worst_calendar_gap_quoted": 0.0
+    },
+    "ssvi_params": {
+      "rho": -0.5830845173158424,
+      "eta": 1.310885901706568,
+      "gam": 0.4777758707861186
+    },
+    "density_expiry": "2027-01-22",
+    "density_days": 29.298359700752314,
+    "atm_vol": 0.12204959383145277,
+    "falls": [
+      {
+        "fall_pct": 5,
+        "market": 0.07829052322705742,
+        "lognormal": 0.07124342928194591,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 10,
+        "market": 0.02046454888752213,
+        "lognormal": 0.0012198699365185812,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 15,
+        "market": 0.008525344841062849,
+        "lognormal": 1.404820525948514e-06,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 20,
+        "market": 0.004638002775753597,
+        "lognormal": 6.049263879644407e-11,
+        "inside_quotes": true
+      }
+    ]
+  },
+  "nifty": {
+    "quote_time": "2026-12-23 10:00:00+00:00",
+    "vols_from_stage1": 582,
+    "screened_out": {
+      "price under 1": 89,
+      "stale (bid above the ask of a more valuable option)": 0,
+      "too few points left": 0
+    },
+    "vols_fitted": 493,
+    "quote_butterflies": {
+      "checked": 465,
+      "violated_at_mid": 158,
+      "violated_after_spread": null
+    },
+    "median_half_spread": null,
+    "free_svi": {
+      "median_error": 0.12721963011312898,
+      "p95_error": 0.5825884023850811,
+      "median_error_within_2sd": 0.10842373480946521,
+      "p95_error_within_2sd": 0.42087739375686045,
+      "expiries": 7,
+      "butterfly_fail_quoted": 1,
+      "butterfly_fail_anywhere": 4,
+      "calendar_fail_quoted": 0,
+      "calendar_fail_anywhere": 6,
+      "worst_calendar_gap_quoted": 0.0
+    },
+    "arbitrage_free_svi": {
+      "median_error": 0.27625781752027845,
+      "p95_error": 1.3300080154011953,
+      "median_error_within_2sd": 0.17478619457723943,
+      "p95_error_within_2sd": 0.6425448800674985,
+      "expiries": 7,
+      "butterfly_fail_quoted": 0,
+      "butterfly_fail_anywhere": 0,
+      "calendar_fail_quoted": 0,
+      "calendar_fail_anywhere": 0,
+      "worst_calendar_gap_quoted": 0.0
+    },
+    "ssvi": {
+      "median_error": 0.6437174547631195,
+      "p95_error": 5.629416901089401,
+      "median_error_within_2sd": 0.41040836543211334,
+      "p95_error_within_2sd": 1.6764347425236314,
+      "expiries": 7,
+      "butterfly_fail_quoted": 0,
+      "butterfly_fail_anywhere": 0,
+      "calendar_fail_quoted": 0,
+      "calendar_fail_anywhere": 0,
+      "worst_calendar_gap_quoted": 0.0
+    },
+    "ssvi_params": {
+      "rho": -0.24245139846949368,
+      "eta": 0.9394611617793084,
+      "gam": 0.49999999999999434
+    },
+    "density_expiry": "2027-01-25",
+    "density_days": 33.0,
+    "atm_vol": 0.12160818106628397,
+    "falls": [
+      {
+        "fall_pct": 5,
+        "market": 0.09195598819796637,
+        "lognormal": 0.08302985507075272,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 10,
+        "market": 0.015557668964795523,
+        "lognormal": 0.0020908694781797935,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 15,
+        "market": 0.002577470782160933,
+        "lognormal": 4.759421420408268e-06,
+        "inside_quotes": true
+      },
+      {
+        "fall_pct": 20,
+        "market": 0.00040561403866860396,
+        "lognormal": 5.775390967086618e-10,
+        "inside_quotes": false
+      }
+    ]
+  }
+}
